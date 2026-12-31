@@ -33,11 +33,16 @@ pip install retailcalendar
 454cal -r US 2025
 454cal -r BR-SP-SAO 2025
 
+# List holiday dates and names below the calendar
+454cal -n -r US --start_month 2 2025
+
 # Combine options
 454cal -t matrix -r US 2025
 ```
 
 The output is a color-formatted calendar printed to the terminal, organized with 3 months per row and week numbers on the left. Public holidays and today's date are highlighted using the active color theme.
+
+Use `--holiday_names` to list local names and dates for the full fiscal year. For example, the US fiscal year starting in February 2025 includes `2026-01-01  New Year's Day`. The list uses the original holiday dates, even when a holiday is observed on another day. Combine `-n` with `-d` to show the list without highlights.
 
 ### CLI Options
 
@@ -45,6 +50,7 @@ The output is a color-formatted calendar printed to the terminal, organized with
 |--------|---------|-------------|
 | `-s` / `--start_month` | `1` | Fiscal year start month (1–12) |
 | `-d` / `--days_highlight_off` | off | Disable today and holiday highlights |
+| `-n` / `--holiday_names` | off | List holiday dates and local names below the calendar |
 | `-t` / `--theme` | `default` | Color theme (see [Themes](#themes)) |
 | `-r` / `--region` | `BR-PR-CWB` | Holiday region (see [Supported Regions](#supported-regions)) |
 | `YEAR` | current year | Fiscal year to display |
@@ -76,6 +82,7 @@ cal = Cal454(year=2025, s_month=2)
 # Display the full calendar (holidays highlighted by default)
 cal.format_year()
 cal.format_year(highlight_today=False, highlight_holidays=False)
+cal.format_year(region="US", show_holiday_names=True)
 
 # Use a built-in color theme
 cal.format_year(theme="ocean")
@@ -129,6 +136,7 @@ Cal454.has_43_weeks(year=2023, s_month=1) # False
 | `highlight_holidays` | `True` | Highlight public holidays |
 | `theme` | `"default"` | Color theme name or `CalendarTheme` instance |
 | `region` | `"BR-PR-CWB"` | Holiday region code |
+| `show_holiday_names` | `False` | List holiday dates and local names below the calendar |
 
 ---
 

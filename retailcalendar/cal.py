@@ -125,6 +125,17 @@ class Cal454:
     def year_days_by_week(self) -> list[list[list[int, list[date]]]]:
         return [self.month_days_by_week(i) for i in range(1, 13)]
 
+    def _fiscal_holidays(self, region: str) -> list[dict]:
+        """Collect holidays in the fiscal year, including any extra week."""
+        first = self._year_start_day
+        last = self.month_end_dates()[-1]
+        return [
+            holiday
+            for year in range(first.year, last.year + 1)
+            for holiday in HolidayCalendar(region, year).holidays()
+            if first <= holiday["date"] <= last
+        ]
+
     def format_year(
         self,
         w_col=2,
@@ -134,6 +145,7 @@ class Cal454:
         highlight_holidays=True,
         theme: str | CalendarTheme = "default",
         region: str = "BR-PR-CWB",
+        show_holiday_names: bool = False,
     ) -> None:
         # sourcery skip: low-code-quality
         # TODO: Fix low code
@@ -147,11 +159,12 @@ class Cal454:
         t = resolve_theme(theme)
         today = date.today()
         days = self.year_days_by_week()
-        holiday_dates: set[date] = (
-            set(HolidayCalendar(region, self._year).dates())
-            if highlight_holidays
-            else set()
-        )
+        holidays = []
+        if show_holiday_names:
+            holidays = self._fiscal_holidays(region)
+        elif highlight_holidays:
+            holidays = HolidayCalendar(region, self._year).holidays()
+        holiday_dates = {h["date"] for h in holidays} if highlight_holidays else set()
 
         fmt = []
         a = fmt.append
@@ -204,6 +217,11 @@ class Cal454:
                     a(f"{'':^{space_month}}")
                 a("\n")
             a("\n")
+
+        if show_holiday_names:
+            a(f"[{t.month_name}]Holidays ({region})[/{t.month_name}]\n")
+            for holiday in holidays:
+                a(f"{holiday['date']}  {holiday['name']}\n")
 
         print("".join(fmt))
 
