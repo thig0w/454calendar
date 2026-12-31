@@ -15,6 +15,12 @@ from retailcalendar import Cal454
     help="Disable today and holiday highlights",
 )
 @click.option(
+    "-n",
+    "--holiday_names",
+    is_flag=True,
+    help="List holiday dates and local names below the calendar",
+)
+@click.option(
     "-t",
     "--theme",
     type=str,
@@ -29,13 +35,14 @@ from retailcalendar import Cal454
     help="Holiday region: BR, BR-PR, BR-PR-CWB, BR-SP, BR-SP-SAO, US",
 )
 @click.argument("year", type=int, default=date.today().year)
-def get_calendar(year, start_month, days_highlight_off, theme, region):
+def get_calendar(year, start_month, days_highlight_off, theme, region, holiday_names):
     c = Cal454(year, s_month=start_month)
     c.format_year(
         highlight_today=not days_highlight_off,
         highlight_holidays=not days_highlight_off,
         theme=theme,
         region=region,
+        show_holiday_names=holiday_names,
     )
 
 
